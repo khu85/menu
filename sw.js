@@ -3,7 +3,7 @@
      version came in, the page is told so it can reload before anyone starts typing.
    - Fonts: kept on the device (they never change under the same name).
    - Only this site's own files are kept. Data from the Google scripts is never stored here. */
-var V = "kf-v2", F = "kf-fonts-1";
+var V = "kf-v3", F = "kf-fonts-1";
 self.addEventListener("install", function () { self.skipWaiting(); });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (k) {
@@ -35,7 +35,8 @@ self.addEventListener("fetch", function (e) {
   }
   e.respondWith(caches.open(V).then(function (c) {
     return c.match(r, { ignoreSearch: true }).then(function (m) {
-      var net = fetch(r).then(function (res) {
+      /* always ask GitHub for the newest copy (never the browser's 10-minute HTTP cache) */
+      var net = fetch(new Request(u.href, { cache: "no-cache", credentials: "same-origin" })).then(function (res) {
         if (res && res.ok && !res.redirected) {
           var a = stamp(m), b = stamp(res);
           var put = c.put(new Request(u.origin + u.pathname), res.clone());
@@ -59,7 +60,7 @@ self.addEventListener("message", function (e) {
       var key = u.origin + u.pathname;
       return c.match(key).then(function (m) {
         if (m) return null;
-        return fetch(key, { credentials: "same-origin" }).then(function (res) { keep(c, new Request(key), res); }).catch(function () {});
+        return fetch(key, { cache: "no-cache", credentials: "same-origin" }).then(function (res) { keep(c, new Request(key), res); }).catch(function () {});
       });
     }));
   }));
