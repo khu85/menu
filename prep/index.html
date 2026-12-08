@@ -181,7 +181,7 @@ var DN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 function dname(d){return DN[new Date(d+"T12:00:00").getDay()]}
 
 function bufOf(items){var b=null,same=true;Object.keys(items||{}).forEach(function(k){var v=items[k].buf;if(typeof v!=="number")return;if(b===null)b=v;else if(b!==v)same=false});return b===null?null:(same?b:null)}
-function basisLine(B,items){if(!B)return"";var t="Based on last "+B.group+(B.prior?" and "+(B.prior.n!==null?dname(B.prior.d):"the day before"):"");var bf=bufOf(items);return t+(B.sunday?" · Sunday kept tight"+(bf!==null?" (+"+bf+"%)":""):(bf!==null?" · +"+bf+"% buffer":""))}
+function basisLine(B,items){if(!B)return"";var t="Based on "+(B.weeks>1?B.weeks+" weeks of "+B.group:"last "+B.group)+(B.prior?" and "+(B.prior.n!==null?dname(B.prior.d):"the day before"):"");var bf=bufOf(items);return t+(B.sunday?" · Sunday kept tight"+(bf!==null?" (+"+bf+"%)":""):(bf!==null?" · +"+bf+"% buffer":""))}
 function wxLine(){
  if(!FCW)return"";
  return(FCW.hi+"\u00B0"+(FCW.snow?" and snow":FCW.rain?" and rain":""))+" \u2013 "+wxGroups(FC).replace(/^Weather: /,"").replace(/^no change to targets$/,"no change to targets");
@@ -871,7 +871,7 @@ if(here==="stock"&&hd){
  sc.innerHTML='<button type="button" data-go="low"><b id="sc1">0</b><span>Low stock</span></button>'+(site==="owner"?'<button type="button" data-go="order"><b id="sc3">-</b><span>To order</span></button>':'<button type="button" data-go="ending"><b id="sc2">-</b><span>To count</span></button>');
  top.parentNode.insertBefore(sc,top.nextSibling);
  var bd=function(k){var e=d.querySelector('[data-nav="'+k+'"] .bd');return e?e.textContent.trim():"0"};
- var upd=function(){d.getElementById("sc1").textContent=d.querySelectorAll("#lowbox .orow.low").length;var e2=d.getElementById("sc2"),e3=d.getElementById("sc3");if(e2)e2.textContent=bd("ending");if(e3)e3.textContent=bd("order")};
+ var upd=function(){d.getElementById("sc1").textContent=d.querySelectorAll("#lowbox .kflr").length;var e2=d.getElementById("sc2"),e3=d.getElementById("sc3");if(e2)e2.textContent=bd("ending");if(e3)e3.textContent=bd("order")};
  upd();
  var mo=new MutationObserver(upd);
  mo.observe(d.getElementById("nav"),{childList:true,subtree:true,characterData:true});mo.observe(d.getElementById("lowbox"),{childList:true,subtree:true});
@@ -902,11 +902,6 @@ if(hd){
   else{if(wm)hd.insertBefore(wm,syn||tb);if(nav&&navHome)navHome.appendChild(nav);if(hb2)hd.insertBefore(hb2,tb);
    if(hl&&h1&&wm){if(wm.hasAttribute("data-t"))wm.textContent=wm.getAttribute("data-t");hl.classList.remove("intb");Array.prototype.slice.call(tb.querySelectorAll(".tbx")).forEach(function(c){c.classList.remove("tbx");hl.appendChild(c)})}}
  };
- /* Stock "Week of ..." line: on iPad / desktop the tabs move up into the title bar, so line the week up under them */
- var wkfit=function(){var wk=d.getElementById("wkline"),tbs=tb.querySelector(".tabs");if(!wk)return;wk.style.removeProperty("margin-left");wk.style.removeProperty("padding-left");
-  if(!mqd.matches||!tbs)return;var dx=tbs.getBoundingClientRect().left-wk.getBoundingClientRect().left;wk.style.setProperty("padding-left","0","important");dx=tbs.getBoundingClientRect().left-wk.getBoundingClientRect().left;if(Math.abs(dx)>0.5)wk.style.setProperty("margin-left",dx+"px","important")};
- var layout0=layout;layout=function(){layout0();try{wkfit()}catch(e){}};
- window.addEventListener("resize",function(){try{wkfit()}catch(e){}});
  layout();if(mqd.addEventListener)mqd.addEventListener("change",layout);else mqd.addListener(layout);
  var inp=q.querySelector("input"),last="";
  var filt=function(){var t=inp.value.trim().toLowerCase();
@@ -980,7 +975,7 @@ e.textContent=n>99?"99+":String(n);e.setAttribute("data-d",String(e.textContent.
    if(j&&j.ok)try{sessionStorage.setItem("kf-lowct",JSON.stringify({t:Date.now(),n:low}))}catch(e){}
    stock(low)}).catch(function(){})}}catch(e){}
  var lb=d.getElementById("lowbox");
- if(lb&&window.MutationObserver)new MutationObserver(function(){stock(d.querySelectorAll("#lowbox .orow.low").length)}).observe(lb,{childList:true,subtree:true});
+ if(lb&&window.MutationObserver)new MutationObserver(function(){stock(d.querySelectorAll("#lowbox .kflr.kfrep").length)}).observe(lb,{childList:true,subtree:true});
  window.addEventListener("storage",events);
 })();
 })();
@@ -1279,7 +1274,7 @@ try{(function(){
 /* Stock (desktop / iPad): the Report-low button sits on the title row, right side, instead of the rail corner */
 (function(){var d=document;function boot(){var fab=d.getElementById("sbfab"),tb=d.querySelector("header .titlebar");if(!fab||!tb||d.querySelector(".kfalert"))return;
  var b=d.createElement("button");b.type="button";b.className="kfalert";b.setAttribute("aria-label","Report a low item");
- b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z" fill="none" stroke-linejoin="round"/><path d="M12 10v4.2M12 17h.01" stroke-linecap="round"/></svg><span>Report low item</span>';
+ b.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 2.8 19.5h18.4z" fill="none" stroke-linejoin="round"/><path d="M12 10v4.2M12 17h.01" stroke-linecap="round"/></svg><span>Report</span>';
  b.addEventListener("click",function(){fab.click()});tb.appendChild(b);d.documentElement.classList.add("kfhasalert")}
  if(d.readyState==="loading")d.addEventListener("DOMContentLoaded",boot);else boot()})();
 
