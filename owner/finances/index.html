@@ -912,6 +912,12 @@ e.textContent=n>99?"99+":String(n);e.setAttribute("data-d",String(e.textContent.
   setBadge("events",n,n===1?"event needs attention":"events need attention")}
  function stock(n){setBadge("stock",n,n===1?"low stock item":"low stock items")}
  events();setTimeout(events,0);
+ /* owner pages: refresh the shared event list from the owner Sheet so the Events badge matches every device (only when this device has nothing waiting to send; the Events page handles that) */
+ try{if(site==="owner"&&here!=="events"&&localStorage.getItem("kf-os")){var evS=JSON.parse(localStorage.getItem("kf-evsync")||"{}"),evC=JSON.parse(localStorage.getItem("kf-evlist")||"[]")||[];
+  if(evC.length===Object.keys(evS).length&&evC.every(function(e){return e&&evS[e.id]===JSON.stringify(e)}))
+   fetch("https://script.google.com/macros/s/AKfycbzTOvLavHT3T89vaWkYugUKBQCzoaO-XPlECqJNlvh4b18EhwQgbIl4OFy00FEVwqcohw/exec",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({action:"evList"})}).then(function(r){return r.json()}).then(function(j){
+    if(!j||!j.ok||!Array.isArray(j.events))return;var m={};j.events.forEach(function(e){m[e.id]=JSON.stringify(e)});
+    try{localStorage.setItem("kf-evlist",JSON.stringify(j.events));localStorage.setItem("kf-evsync",JSON.stringify(m))}catch(e){}events()}).catch(function(){})}}catch(e){}
  /* low-stock count: remembered for 3 minutes; pages that load stock data anyway share that request, others ask for just the count */
  try{var bc=JSON.parse(sessionStorage.getItem("kf-lowct")||"null");if(bc&&Date.now()-bc.t<180000)stock(bc.n);else{
   var full=here==="stock"||here==="home";
